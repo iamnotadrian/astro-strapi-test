@@ -1,0 +1,30 @@
+FROM node:24-bookworm-slim AS build
+
+WORKDIR /opt/app
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    python3 make g++ git && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+RUN NODE_ENV=production npm run build
+RUN npm prune --omit=dev
+
+FROM node:24-bookworm-slim
+
+WORKDIR /opt/app
+ENV NODE_ENV=production
+
+COPY --from=build --chown=node:node /opt/app ./
+
+RUN mkdir -p .tmp public/uploads && \
+    chown -R node:node .tmp public/uploads
+
+USER node
+EXPOSE 1337
+
+CMD ["npm", "run", "start"]

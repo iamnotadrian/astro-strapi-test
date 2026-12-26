@@ -1,0 +1,8 @@
+node_modules/
+.tmp/
+.cache/
+.git/
+dist/
+.env
+.env.*
+public/uploads/*
